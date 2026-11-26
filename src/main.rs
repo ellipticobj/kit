@@ -7,6 +7,7 @@ use ollama_rs::{
     generation::chat::{ChatMessage, request::ChatMessageRequest},
 };
 use std::env;
+use tokio::fs::write;
 
 #[tokio::main]
 async fn main() -> () {
@@ -21,13 +22,17 @@ async fn main() -> () {
 
     println!("got prompt: {}", prompt);
 
-    match ollama(SYSTEM_PROMPT, &prompt, Some(DEFAULT_MODEL)).await {
-        Ok(o) => println!("{}", o),
+    let res = match ollama(SYSTEM_PROMPT, &prompt, Some(DEFAULT_MODEL)).await {
+        Ok(o) => o,
         Err(e) => {
             println!("error {}", e);
             std::process::exit(1)
         }
     };
+
+    println!("llm output: {}", res);
+
+    parse(&res);
 }
 
 async fn ollama(system: &str, user: &str, model: Option<&str>) -> Result<String, OllamaError> {
@@ -43,4 +48,8 @@ async fn ollama(system: &str, user: &str, model: Option<&str>) -> Result<String,
     let response = ollama.send_chat_messages(request).await?;
 
     Ok(response.message.content)
+}
+
+fn parse(output: &str) {
+    // parse output json
 }
